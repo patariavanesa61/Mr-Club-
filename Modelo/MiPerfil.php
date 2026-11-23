@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../Config/conexion.php';
+require_once __DIR__ . "/../Config/conexion.php";
 
 class Perfil {
     private $conexion;
@@ -11,7 +11,9 @@ class Perfil {
 
     public function obtener($documento) {
         $sql = "SELECT documento, nombres, apellidos, email, rol
-                FROM asociados WHERE documento = :documento";
+                FROM asociados
+                WHERE documento = :documento
+                LIMIT 1";
         $consulta = $this->conexion->prepare($sql);
         $consulta->execute([":documento" => $documento]);
         return $consulta->fetch(PDO::FETCH_ASSOC);
@@ -19,7 +21,9 @@ class Perfil {
 
     public function actualizar($documento, $datos) {
         $sql = "UPDATE asociados
-                SET nombres = :nombres, apellidos = :apellidos, email = :email
+                SET nombres = :nombres,
+                    apellidos = :apellidos,
+                    email = :email
                 WHERE documento = :documento";
         $consulta = $this->conexion->prepare($sql);
         return $consulta->execute([

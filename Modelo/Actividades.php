@@ -1,6 +1,5 @@
 <?php
-
-require __DIR__ . '/../Config/conexion.php';
+require_once __DIR__ . '/../Config/conexion.php';
 
 class Actividades {
     private $conexion;
@@ -10,11 +9,35 @@ class Actividades {
         $this->conexion = $conexionDB->conectar();
     }
 
-    public function obtenerActividades() {
-        $sql = "SELECT * FROM actividades ORDER BY idActividad ASC";
+    public function obtenerActividades(int $idAsociado = 0): array {
+        $sql = "SELECT
+                    a.idActividad,
+                    a.nombreActividad,
+                    a.fechaEvento,
+                    a.municipio,
+                    a.totalRecaudado,
+                    COUNT(aa.idParticipacion) AS totalInscritos,
+                    MAX(CASE WHEN aa.idAsociado = :idAsociado THEN 1 ELSE 0 END) AS estaInscrito
+                FROM actividades a
+                LEFT JOIN actividades_asociado aa ON a.idActividad = aa.idActividad
+                GROUP BY a.idActividad, a.nombreActividad, a.fechaEvento, a.municipio, a.totalRecaudado
+                ORDER BY a.fechaEvento ASC, a.idActividad DESC";
+
         $consulta = $this->conexion->prepare($sql);
-        $consulta->execute();
-        return $consulta->fetchAll();
+        $consulta->execute([":idAsociado" => $idAsociado]);
+        $filas = $consulta->fetchAll(PDO::FETCH_ASSOC);
+
+        return array_map(function ($fila) {
+            return [
+                "idActividad"     => (int)$fila["idActividad"],
+                "nombreActividad" => $fila["nombreActividad"],
+                "fechaEvento"     => $fila["fechaEvento"],
+                "municipio"       => $fila["municipio"],
+                "totalRecaudado"  => $fila["totalRecaudado"] !== null ? (float)$fila["totalRecaudado"] : null,
+                "totalInscritos"  => (int)$fila["totalInscritos"],
+                "inscrito"        => ((int)$fila["estaInscrito"]) === 1
+            ];
+        }, $filas);
     }
 
     public function guardar($datos) {
@@ -23,9 +46,9 @@ class Actividades {
         $consulta = $this->conexion->prepare($sql);
         return $consulta->execute([
             ":nombreActividad" => $datos['nombreActividad'],
-            ":fechaEvento" => $datos['fechaEvento'],
-            ":municipio" => $datos['municipio'],
-            ":totalRecaudado" => $datos['totalRecaudado']
+            ":fechaEvento"     => $datos['fechaEvento'],
+            ":municipio"       => $datos['municipio'],
+            ":totalRecaudado"  => $datos['totalRecaudado']
         ]);
     }
 
@@ -46,10 +69,10 @@ class Actividades {
         $consulta = $this->conexion->prepare($sql);
         $consulta->execute([
             ":nombreActividad" => $datos['nombreActividad'],
-            ":fechaEvento" => $datos['fechaEvento'],
-            ":municipio" => $datos['municipio'],
-            ":totalRecaudado" => $datos['totalRecaudado'],
-            ":idActividad" => $datos['idActividad']
+            ":fechaEvento"     => $datos['fechaEvento'],
+            ":municipio"       => $datos['municipio'],
+            ":totalRecaudado"  => $datos['totalRecaudado'],
+            ":idActividad"     => $datos['idActividad']
         ]);
 
         if ($consulta->rowCount() > 0) {

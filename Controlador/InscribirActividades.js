@@ -4,9 +4,19 @@ const filtroSelect = document.getElementById("filtroSuscripcion");
 const modalConfirmarEl = document.getElementById("modalConfirmar");
 const modalConfirmar = new bootstrap.Modal(modalConfirmarEl);
 const btnConfirmarAccion = document.getElementById("btnConfirmarAccion");
+const alertaSuscripcion = document.getElementById("alertaSuscripcion");
 
 let actividades = [];
 let actividadSeleccionada = null;
+
+function mostrarAlerta(texto, tipo = "success") {
+  if (!alertaSuscripcion) return;
+  alertaSuscripcion.className = `alert alert-${tipo} alert-dismissible fade show`;
+  alertaSuscripcion.innerHTML = `
+    ${escaparHtml(texto)}
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+  `;
+}
 
 async function cargarActividades() {
   try {
@@ -91,7 +101,7 @@ function renderizarActividades() {
             <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
               <h2 class="h6 fw-bold mb-0">${escaparHtml(act.nombreActividad)}</h2>
               <span class="badge ${inscrito ? "text-bg-success" : "text-bg-primary"}">
-                ${inscrito ? "Inscrito" : "Disponible"}
+                ${inscrito ? "Suscrito a la actividad" : "Disponible"}
               </span>
             </div>
             <p class="small text-muted mb-1">
@@ -122,7 +132,7 @@ function renderizarActividades() {
 function abrirConfirmacion(actividad) {
   actividadSeleccionada = actividad;
   const inscrito = Boolean(actividad.inscrito);
-  const bloqueEncuesta = document.getElementById("bloqueEncuesta");
+  const bloqueDatos = document.getElementById("bloqueDatosPersonales");
 
   document.getElementById("tituloConfirmar").textContent = inscrito
     ? "Cancelar suscripción"
@@ -132,11 +142,12 @@ function abrirConfirmacion(actividad) {
     ? `¿Deseas cancelar tu suscripción a <strong>${escaparHtml(actividad.nombreActividad)}</strong>?`
     : `¿Deseas suscribirte a <strong>${escaparHtml(actividad.nombreActividad)}</strong> (${escaparHtml(actividad.fechaEvento)})?`;
 
-  if (bloqueEncuesta) {
-    bloqueEncuesta.classList.toggle("d-none", inscrito);
-    document.getElementById("encuestaTransporte").value = "Transporte propio";
-    document.getElementById("encuestaAcompanantes").value = "0";
-    document.getElementById("encuestaComentario").value = "";
+  if (bloqueDatos) {
+    bloqueDatos.classList.toggle("d-none", inscrito);
+    document.getElementById("datoDocumento").value = "";
+    document.getElementById("datoNombreCompleto").value = "";
+    document.getElementById("datoTelefono").value = "";
+    document.getElementById("datoEmail").value = "";
   }
 
   btnConfirmarAccion.className = `btn ${inscrito ? "btn-danger" : "btn-primary"}`;
@@ -148,19 +159,30 @@ btnConfirmarAccion.addEventListener("click", async () => {
   if (!actividadSeleccionada) return;
 
   const inscrito = Boolean(actividadSeleccionada.inscrito);
-  btnConfirmarAccion.disabled = true;
-
   const payload = {
     idActividad: actividadSeleccionada.idActividad
   };
 
   if (!inscrito) {
-    payload.encuesta = {
-      transporte: document.getElementById("encuestaTransporte").value,
-      acompanantes: document.getElementById("encuestaAcompanantes").value,
-      comentario: document.getElementById("encuestaComentario").value.trim()
+    const documento = document.getElementById("datoDocumento").value.trim();
+    const nombreCompleto = document.getElementById("datoNombreCompleto").value.trim();
+    const telefono = document.getElementById("datoTelefono").value.trim();
+    const email = document.getElementById("datoEmail").value.trim();
+
+    if (!documento || !nombreCompleto || !telefono || !email) {
+      alert("Por favor completa todos los datos personales.");
+      return;
+    }
+
+    payload.datosPersonales = {
+      documento,
+      nombreCompleto,
+      telefono,
+      email
     };
   }
+
+  btnConfirmarAccion.disabled = true;
 
   try {
     const resp = await fetch("../Modelo/gestionarInscripciones.php", {
@@ -177,6 +199,18 @@ btnConfirmarAccion.addEventListener("click", async () => {
 
     modalConfirmar.hide();
     await cargarActividades();
+
+    if (!inscrito) {
+      mostrarAlerta(
+        `Suscrito a la actividad "${actividadSeleccionada.nombreActividad}".`,
+        "success"
+      );
+    } else {
+      mostrarAlerta(
+        `Cancelaste tu suscripción a "${actividadSeleccionada.nombreActividad}".`,
+        "info"
+      );
+    }
   } catch (error) {
     alert(error.message);
   } finally {

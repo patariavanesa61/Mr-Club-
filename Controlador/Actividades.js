@@ -40,6 +40,7 @@ function actualizarResumen(lista) {
     const totalEl = document.getElementById("resTotal");
     const proxEl = document.getElementById("resProximas");
     const recEl = document.getElementById("resRecaudado");
+    const inscEl = document.getElementById("resInscripciones");
 
     if (totalEl) totalEl.textContent = lista.length;
     if (proxEl) {
@@ -53,6 +54,11 @@ function actualizarResumen(lista) {
             maximumFractionDigits: 0
         });
     }
+    if (inscEl) {
+    const totalInsc = lista.reduce((acc, a) => acc + (Number(a.totalInscritos) || 0), 0);
+    inscEl.textContent = totalInsc;
+}
+
 }
 
 function obtenerActividadesFiltradas() {

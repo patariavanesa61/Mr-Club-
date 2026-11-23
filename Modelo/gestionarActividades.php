@@ -1,7 +1,10 @@
 <?php
-session_start();
-
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 header("Content-Type: application/json; charset=UTF-8");
+
+require_once __DIR__ . "/Actividades.php";
 
 function leerDatos() {
     $datos = json_decode(file_get_contents("php://input"), true);
@@ -13,10 +16,10 @@ function leerDatos() {
 }
 
 function validarActividad($datos) {
-    $nombre = $datos['nombreActividad'] ?? null;
-    $fecha = $datos['fechaEvento'] ?? null;
+    $nombre    = $datos['nombreActividad'] ?? null;
+    $fecha     = $datos['fechaEvento'] ?? null;
     $municipio = $datos['municipio'] ?? null;
-    $total = $datos['totalRecaudado'] ?? null;
+    $total     = $datos['totalRecaudado'] ?? null;
 
     if (!is_string($nombre) || trim($nombre) === "" || strlen($nombre) > 100 || !is_string($municipio) || trim($municipio) === "" || strlen($municipio) > 50) {
         http_response_code(400);
@@ -25,23 +28,55 @@ function validarActividad($datos) {
 
     return [
         "nombreActividad" => trim($nombre),
-        "fechaEvento" => $fecha,
-        "municipio" => trim($municipio),
-        "totalRecaudado" => $total
+        "fechaEvento"     => $fecha,
+        "municipio"       => trim($municipio),
+        "totalRecaudado"  => ($total !== "" && $total !== null) ? (float)$total : null
     ];
 }
 
 function validarId($id) {
-    $Actividad = filter_var($id, FILTER_VALIDATE_INT, ["options" => ["min_range" => 1]]);
-    if ($Actividad === false) {
+    $actividadId = filter_var($id, FILTER_VALIDATE_INT, ["options" => ["min_range" => 1]]);
+    if ($actividadId === false) {
         http_response_code(400);
         throw new Exception("El identificador de la actividad no es válido");
     }
-    return $Actividad;
+    return $actividadId;
+}
+
+function resolverIdAsociadoSesion(PDO $db): int {
+    $sesionId    = $_SESSION['idAsociado'] ?? $_SESSION['id_asociado'] ?? $_SESSION['usuario_id'] ?? $_SESSION['id'] ?? null;
+    $sesionDoc   = $_SESSION['documento'] ?? $_SESSION['usuario_documento'] ?? null;
+    $sesionEmail = $_SESSION['email'] ?? $_SESSION['correo'] ?? null;
+
+    if (!empty($sesionId)) {
+        $stmt = $db->prepare("SELECT idAsociado FROM asociados WHERE idAsociado = :id LIMIT 1");
+        $stmt->execute([":id" => (int)$sesionId]);
+        if ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            return (int)$row['idAsociado'];
+        }
+    }
+
+    if (!empty($sesionDoc)) {
+        $stmt = $db->prepare("SELECT idAsociado FROM asociados WHERE documento = :doc LIMIT 1");
+        $stmt->execute([":doc" => $sesionDoc]);
+        if ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            return (int)$row['idAsociado'];
+        }
+    }
+
+    if (!empty($sesionEmail)) {
+        $stmt = $db->prepare("SELECT idAsociado FROM asociados WHERE email = :email LIMIT 1");
+        $stmt->execute([":email" => $sesionEmail]);
+        if ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            return (int)$row['idAsociado'];
+        }
+    }
+
+    return 0;
 }
 
 try {
-    if (!isset($_SESSION["documento"], $_SESSION["rol"])) {
+    if (!isset($_SESSION["documento"]) && !isset($_SESSION["idAsociado"]) && !isset($_SESSION["email"])) {
         http_response_code(401);
         throw new Exception("Inicia sesión para consultar las actividades");
     }
@@ -52,27 +87,33 @@ try {
         throw new Exception("Método HTTP no permitido");
     }
 
-    if ($metodo !== "GET" && $_SESSION["rol"] !== "admin") {
+    $rolSesion = strtolower((string)($_SESSION["rol"] ?? ""));
+    $esAdmin = ($rolSesion === "admin" || $rolSesion === "administrador");
+
+    if ($metodo !== "GET" && !$esAdmin) {
         http_response_code(403);
         throw new Exception("No tienes permisos para realizar esta acción");
     }
 
-    require_once __DIR__ . "/Actividades.php";
-    $Actividades = new Actividades();
+    $actividadesModelo = new Actividades();
 
     switch ($metodo) {
         case "GET":
+            $conexionDB = new Conexion();
+            $db = $conexionDB->conectar();
+            $idAsociado = resolverIdAsociadoSesion($db);
+
             $resultado = [
-                "success" => true,
-                "rol" => $_SESSION["rol"],
-                "actividades" => $Actividades->obtenerActividades()
+                "success"     => true,
+                "rol"         => $esAdmin ? "admin" : "asociado",
+                "actividades" => $actividadesModelo->obtenerActividades($idAsociado)
             ];
             http_response_code(200);
             break;
 
         case "POST":
             $datos = validarActividad(leerDatos());
-            $Actividades->guardar($datos);
+            $actividadesModelo->guardar($datos);
             $resultado = [
                 "success" => true,
                 "mensaje" => "Actividad creada exitosamente"
@@ -85,7 +126,7 @@ try {
             $datos["idActividad"] = validarId($datos["idActividad"] ?? null);
             $datos = array_merge($datos, validarActividad($datos));
 
-            if (!$Actividades->editar($datos)) {
+            if (!$actividadesModelo->editar($datos)) {
                 http_response_code(404);
                 throw new Exception("No se encontró la actividad");
             }
@@ -100,7 +141,7 @@ try {
             $datos = leerDatos();
             $idActividad = validarId($datos["idActividad"] ?? null);
 
-            if (!$Actividades->eliminar($idActividad)) {
+            if (!$actividadesModelo->eliminar($idActividad)) {
                 http_response_code(404);
                 throw new Exception("No se encontró la actividad");
             }

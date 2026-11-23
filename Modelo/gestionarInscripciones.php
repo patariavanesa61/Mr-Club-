@@ -1,10 +1,12 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 header("Content-Type: application/json; charset=utf-8");
 
 require_once __DIR__ . '/../Config/conexion.php';
 
-function resolverIdAsociado(PDO $db): ?int
+function resolverIdAsociado(PDO $db): int
 {
     $sesionId    = $_SESSION['idAsociado'] ?? $_SESSION['id_asociado'] ?? $_SESSION['usuario_id'] ?? $_SESSION['id'] ?? null;
     $sesionDoc   = $_SESSION['documento'] ?? $_SESSION['usuario_documento'] ?? null;
@@ -13,8 +15,7 @@ function resolverIdAsociado(PDO $db): ?int
     if (!empty($sesionId)) {
         $stmt = $db->prepare("SELECT idAsociado FROM asociados WHERE idAsociado = :id LIMIT 1");
         $stmt->execute([":id" => (int)$sesionId]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        if ($row) {
+        if ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
             return (int)$row['idAsociado'];
         }
     }
@@ -22,8 +23,7 @@ function resolverIdAsociado(PDO $db): ?int
     if (!empty($sesionDoc)) {
         $stmt = $db->prepare("SELECT idAsociado FROM asociados WHERE documento = :doc LIMIT 1");
         $stmt->execute([":doc" => $sesionDoc]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        if ($row) {
+        if ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
             return (int)$row['idAsociado'];
         }
     }
@@ -31,91 +31,134 @@ function resolverIdAsociado(PDO $db): ?int
     if (!empty($sesionEmail)) {
         $stmt = $db->prepare("SELECT idAsociado FROM asociados WHERE email = :email LIMIT 1");
         $stmt->execute([":email" => $sesionEmail]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        if ($row) {
+        if ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
             return (int)$row['idAsociado'];
         }
     }
 
-    return null;
+    return 0;
 }
 
 try {
-    $metodo = $_SERVER["REQUEST_METHOD"];
-    $json = file_get_contents("php://input");
-    $datos = json_decode($json, true);
-
-    $idActividad = isset($datos['idActividad']) ? (int)$datos['idActividad'] : 0;
-    if ($idActividad <= 0) {
-        http_response_code(400);
-        echo json_encode(["success" => false, "mensaje" => "ID de actividad inválido."]);
+    if (!isset($_SESSION["documento"]) && !isset($_SESSION["idAsociado"]) && !isset($_SESSION["email"])) {
+        http_response_code(401);
+        echo json_encode(["success" => false, "mensaje" => "Inicia sesión para gestionar suscripciones."]);
         exit;
     }
 
     $conexionDB = new Conexion();
     $db = $conexionDB->conectar();
+    $idAsociado = resolverIdAsociado($db);
 
-    $idAsociadoReal = resolverIdAsociado($db);
-    if (!$idAsociadoReal) {
+    if ($idAsociado <= 0) {
         http_response_code(401);
-        echo json_encode([
-            "success" => false,
-            "mensaje" => "No se encontró un asociado válido en la sesión activa."
-        ]);
+        echo json_encode(["success" => false, "mensaje" => "No se pudo identificar al asociado en la sesión."]);
+        exit;
+    }
+
+    $metodo = $_SERVER["REQUEST_METHOD"];
+    $entrada = json_decode(file_get_contents("php://input"), true);
+    if (!is_array($entrada)) {
+        http_response_code(400);
+        echo json_encode(["success" => false, "mensaje" => "Datos inválidos."]);
+        exit;
+    }
+
+    $idActividad = filter_var($entrada["idActividad"] ?? null, FILTER_VALIDATE_INT, ["options" => ["min_range" => 1]]);
+    if ($idActividad === false) {
+        http_response_code(400);
+        echo json_encode(["success" => false, "mensaje" => "Actividad no válida."]);
+        exit;
+    }
+
+    // Verificar que la actividad exista
+    $stmtAct = $db->prepare("SELECT idActividad, nombreActividad FROM actividades WHERE idActividad = :id LIMIT 1");
+    $stmtAct->execute([":id" => $idActividad]);
+    $actividad = $stmtAct->fetch(PDO::FETCH_ASSOC);
+    if (!$actividad) {
+        http_response_code(404);
+        echo json_encode(["success" => false, "mensaje" => "La actividad no existe."]);
         exit;
     }
 
     if ($metodo === "POST") {
-        $check = $db->prepare(
-            "SELECT idParticipacion FROM actividades_asociado WHERE idAsociado = :idAsociado AND idActividad = :idActividad LIMIT 1"
-        );
-        $check->execute([
-            ":idAsociado"  => $idAsociadoReal,
-            ":idActividad" => $idActividad
-        ]);
+        $datos = is_array($entrada["datosPersonales"] ?? null) ? $entrada["datosPersonales"] : [];
+        $documento      = trim((string)($datos["documento"] ?? ""));
+        $nombreCompleto = trim((string)($datos["nombreCompleto"] ?? ""));
+        $telefono       = trim((string)($datos["telefono"] ?? ""));
+        $email          = trim((string)($datos["email"] ?? ""));
 
-        if ($check->fetch()) {
+        if ($documento === "" || $nombreCompleto === "" || $telefono === "" || $email === "") {
+            http_response_code(400);
+            echo json_encode(["success" => false, "mensaje" => "Completa todos los datos personales para suscribirte."]);
+            exit;
+        }
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            http_response_code(400);
+            echo json_encode(["success" => false, "mensaje" => "Ingresa un correo electrónico válido."]);
+            exit;
+        }
+
+        // Evitar duplicados
+        $stmtDup = $db->prepare("SELECT 1 FROM actividades_asociado WHERE idActividad = :act AND idAsociado = :aso LIMIT 1");
+        $stmtDup->execute([":act" => $idActividad, ":aso" => $idAsociado]);
+        if ($stmtDup->fetchColumn()) {
             echo json_encode([
                 "success" => true,
-                "mensaje" => "Ya estabas suscrito a esta actividad."
+                "mensaje" => "Ya estás suscrito a la actividad " . $actividad["nombreActividad"] . "."
             ]);
             exit;
         }
 
-        $sql = "INSERT INTO actividades_asociado (idAsociado, idActividad) VALUES (:idAsociado, :idActividad)";
-        $stmt = $db->prepare($sql);
-        $ok = $stmt->execute([
-            ":idAsociado"  => $idAsociadoReal,
-            ":idActividad" => $idActividad
-        ]);
-
-        if ($ok) {
-            http_response_code(201);
-            echo json_encode([
-                "success" => true,
-                "mensaje" => "Suscripción realizada correctamente."
+        // Intenta guardar con datos personales si existen las columnas; si no, guarda relación básica
+        try {
+            $sql = "INSERT INTO actividades_asociado
+                        (idActividad, idAsociado, documentoParticipante, nombreParticipante, telefonoParticipante, correoParticipante)
+                    VALUES
+                        (:act, :aso, :doc, :nom, :tel, :mail)";
+            $stmtIns = $db->prepare($sql);
+            $stmtIns->execute([
+                ":act"  => $idActividad,
+                ":aso"  => $idAsociado,
+                ":doc"  => $documento,
+                ":nom"  => $nombreCompleto,
+                ":tel"  => $telefono,
+                ":mail" => $email
             ]);
-        } else {
-            throw new Exception("No se pudo registrar la suscripción.");
+        } catch (PDOException $eCol) {
+            $sqlBasico = "INSERT INTO actividades_asociado (idActividad, idAsociado) VALUES (:act, :aso)";
+            $stmtBasico = $db->prepare($sqlBasico);
+            $stmtBasico->execute([
+                ":act" => $idActividad,
+                ":aso" => $idAsociado
+            ]);
         }
 
-    } elseif ($metodo === "DELETE") {
-        $sql = "DELETE FROM actividades_asociado WHERE idAsociado = :idAsociado AND idActividad = :idActividad";
-        $stmt = $db->prepare($sql);
-        $stmt->execute([
-            ":idAsociado"  => $idAsociadoReal,
-            ":idActividad" => $idActividad
+        http_response_code(201);
+        echo json_encode([
+            "success" => true,
+            "mensaje" => "Suscrito a la actividad " . $actividad["nombreActividad"] . "."
+        ]);
+        exit;
+    }
+
+    if ($metodo === "DELETE") {
+        $stmtDel = $db->prepare("DELETE FROM actividades_asociado WHERE idActividad = :act AND idAsociado = :aso");
+        $stmtDel->execute([
+            ":act" => $idActividad,
+            ":aso" => $idAsociado
         ]);
 
         echo json_encode([
             "success" => true,
-            "mensaje" => "Suscripción cancelada correctamente."
+            "mensaje" => "Suscripción cancelada."
         ]);
-
-    } else {
-        http_response_code(405);
-        echo json_encode(["success" => false, "mensaje" => "Método HTTP no permitido."]);
+        exit;
     }
+
+    http_response_code(405);
+    echo json_encode(["success" => false, "mensaje" => "Método no permitido."]);
 
 } catch (PDOException $e) {
     http_response_code(500);
