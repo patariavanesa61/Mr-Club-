@@ -3,10 +3,19 @@ const formularioActividad = document.getElementById("formActividad");
 const modalActividad = new bootstrap.Modal(document.getElementById("modalActividad"));
 const buscadorInput = document.getElementById("buscador");
 const filtroEstadoSelect = document.getElementById("filtroEstado");
+const campoFecha = document.querySelector('#modalActividad input[type="date"]');
+campoFecha.min = fechaHoy();
 
 let Administrador = false;
 let Actividades = [];
 let accionesConfiguradas = false;
+
+function fechaHoy() {
+    const h = new Date();
+    const mes = String(h.getMonth() + 1).padStart(2, '0');
+    const dia = String(h.getDate()).padStart(2, '0');
+    return `${h.getFullYear()}-${mes}-${dia}`;
+}
 
 async function solicitarApi(metodo, datos) {
     const opciones = {
@@ -55,9 +64,9 @@ function actualizarResumen(lista) {
         });
     }
     if (inscEl) {
-    const totalInsc = lista.reduce((acc, a) => acc + (Number(a.totalInscritos) || 0), 0);
-    inscEl.textContent = totalInsc;
-}
+        const totalInsc = lista.reduce((acc, a) => acc + (Number(a.totalInscritos) || 0), 0);
+        inscEl.textContent = totalInsc;
+    }
 
 }
 
@@ -135,10 +144,10 @@ function mostrarActividades() {
             !tieneRecaudo
                 ? "Pendiente"
                 : Number(actividad.totalRecaudado).toLocaleString("es-CO", {
-                      style: "currency",
-                      currency: "COP",
-                      maximumFractionDigits: 0
-                  }),
+                    style: "currency",
+                    currency: "COP",
+                    maximumFractionDigits: 0
+                }),
             !tieneRecaudo
                 ? "px-3 text-end text-muted fst-italic"
                 : "px-3 text-end fw-semibold"
@@ -247,6 +256,10 @@ formularioActividad.addEventListener("submit", async (evento) => {
         municipio: document.getElementById("municipio").value.trim(),
         totalRecaudado: total === "" ? null : Number(total)
     };
+    if (campoFecha.value < fechaHoy()) {
+        alert('La fecha no puede ser anterior a hoy.');
+        return;
+    }
 
     if (idActividad) {
         datos.idActividad = Number(idActividad);

@@ -26,7 +26,6 @@ formulario.addEventListener('submit', async function(event) {
         document.getElementById('MensajeRegistro').textContent = "Guardando...";
         document.getElementById('MensajeRegistro').dataset.tipo = '';
 
-        // CAMBIO 2: getAttribute en lugar de formulario.action (corrige el subrayado rojo)
         const respuesta = await fetch(formulario.getAttribute('action'), {
             method: 'POST', 
             headers: { 'Content-Type': 'application/json' },
@@ -40,6 +39,7 @@ formulario.addEventListener('submit', async function(event) {
 
         if (respuesta.ok && resultado.success) {
             formulario.reset();  //  Limpiar el formulario si la solicitud fue exitosa
+            if (typeof cargarAsociados === 'function') cargarAsociados(); // NUEVO: refresca la tabla
         }
     } catch (error) {
         console.error('Error al enviar el formulario:',error);

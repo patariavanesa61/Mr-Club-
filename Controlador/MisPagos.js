@@ -9,7 +9,7 @@ const modalAbono = new bootstrap.Modal(document.getElementById("modalAbono"));
 let prestamos = [];
 let prestamoActual = null;
 
-// ===== Utilidades =====
+//Utilidades
 function pesos(valor) {
     return Number(valor).toLocaleString("es-CO", {
         style: "currency",
@@ -53,7 +53,7 @@ async function cargarPagos() {
     }
 }
 
-// ===== Resumen =====
+
 function mostrarResumen(lista) {
     const suma = (campo) => lista.reduce((total, p) => total + Number(p[campo]), 0);
     document.getElementById("totalPrestado").textContent = pesos(suma("valorPrestamo"));
@@ -149,7 +149,7 @@ function mostrarPrestamos(lista) {
     lista.forEach((p) => listaPrestamos.append(crearTarjetaPrestamo(p)));
 }
 
-// ===== Historial =====
+//Historial
 function crearCelda(texto, clase = "") {
     const celda = document.createElement("td");
     celda.className = `py-3 px-3 ${clase}`;
@@ -183,7 +183,7 @@ function mostrarPagos(pagos) {
     });
 }
 
-// ===== Modal de abono =====
+//Modal de abono
 function abrirModalAbono(prestamo) {
     prestamoActual = prestamo;
     errorAbono.classList.add("d-none");

@@ -1,85 +1,250 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
-    <title>Gestión de Asociados - CLUB ACERIAS</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../assets/CSS/EstilosTarjetas.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Asociados - Club Acerías</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f3f5f9;
+            color: #2b2b2b;
+        }
+
+        header {
+            background: #6495ed;
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 30px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        header .derecha {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn-volver {
+            background: #dc3545;
+            color: #fff;
+            text-decoration: none;
+            padding: 7px 14px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        main {
+            max-width: 1160px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .tarjeta {
+            background: #fff;
+            border-top: 4px solid #1a73e8;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+            padding: 22px 24px;
+            margin-bottom: 30px;
+        }
+
+        .tarjeta h2 {
+            margin: 0 0 18px;
+            font-size: 24px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        .campo label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .campo input,
+        .campo select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ccd2da;
+            border-radius: 6px;
+            font-size: 14px;
+            background: #fff;
+        }
+
+        .campo input:focus,
+        .campo select:focus {
+            outline: none;
+            border-color: #1a73e8;
+        }
+
+        .btn-guardar {
+            margin-top: 20px;
+            background: #1a73e8;
+            color: #fff;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-guardar:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        #MensajeRegistro {
+            margin-top: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            min-height: 18px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f3f5f9;
+            text-align: left;
+            padding: 12px;
+            font-size: 15px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e3e6ea;
+        }
+
+        @media (max-width: 900px) {
+            .grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 560px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-    <header class="header-bar">
+    <header>
         <h1>CLUB ACERIAS - Gestión de Asociados</h1>
-        <div class="header-user">
+        <div class="derecha">
             <span>admin</span>
-            <a href="PaginaPrincipal.html" class="btn-cerrar-sesion">
-                <i class="fa-solid fa-right-from-bracket"></i> Volver al Panel
-            </a>
+            <a href="PaginaPrincipal.html" class="btn-volver"><i class="fa-solid fa-right-from-bracket"></i> Volver al
+                Panel</a>
         </div>
     </header>
 
-    <main class="container">
-        <!-- Formulario de Registro/Edición -->
-        <div class="card-panel">
+    <main>
+        <section class="tarjeta">
             <h2><i class="fa-solid fa-user-plus"></i> Registrar Nuevo Asociado</h2>
-            <form id="formAsociado" class="form-grid" style="margin-top: 15px;">
-                <div class="form-group">
-                    <label>Documento de Identidad</label>
-                    <input type="text" placeholder="Ej. 1049123456" required>
-                </div>
-                <div class="form-group">
-                    <label>Nombre Completo</label>
-                    <input type="text" placeholder="Nombres y Apellidos" required>
-                </div>
-                <div class="form-group">
-                    <label>Teléfono</label>
-                    <input type="tel" placeholder="300 000 0000">
-                </div>
-                <div class="form-group">
-                    <label>Correo Electrónico</label>
-                    <input type="email" placeholder="correo@ejemplo.com">
-                </div>
-                <div class="form-group">
-                    <label>Tipo de Membresía</label>
-                    <select>
-                        <option>Activo</option>
-                        <option>Honorario</option>
-                        <option>Pensionado</option>
-                    </select>
-                </div>
-                <div class="form-group" style="grid-column: 1 / -1;">
-                    <button type="submit" class="btn-primary" style="width: max-content;">Guardar Asociado</button>
-                </div>
-            </form>
-        </div>
 
-        <!-- Listado de Asociados -->
-        <div class="card-panel">
+            <form id="FormuRegistro" action="../Modelo/GuardarAsociado.php" method="POST">
+                <div class="grid">
+                    <div class="campo">
+                        <label>Documento de Identidad</label>
+                        <input type="text" name="Documento" placeholder="Ej. 1049123456" required>
+                    </div>
+                    <div class="campo">
+                        <label>Nombres</label>
+                        <input type="text" name="Nombres" placeholder="Nombres" required>
+                    </div>
+                    <div class="campo">
+                        <label>Apellidos</label>
+                        <input type="text" name="Apellidos" placeholder="Apellidos" required>
+                    </div>
+                    <div class="campo">
+                        <label>Fecha de Nacimiento</label>
+                        <input type="date" name="FechaNacimiento" required>
+                    </div>
+
+                    <div class="campo">
+                        <label>Dirección de Residencia</label>
+                        <input type="text" name="DirecciónDeResidencia" placeholder="Calle 10 # 5-20" required>
+                    </div>
+                    <div class="campo">
+                        <label>Ciudad</label>
+                        <input type="text" name="Ciudad" placeholder="Ciudad" required>
+                    </div>
+                    <div class="campo">
+                        <label>Teléfono</label>
+                        <input type="text" name="Telefono" placeholder="300 000 0000" required>
+                    </div>
+                    <div class="campo">
+                        <label>Correo Electrónico</label>
+                        <input type="email" name="Email" placeholder="correo@ejemplo.com" required>
+                    </div>
+
+                    <div class="campo">
+                        <label>Género</label>
+                        <select name="Genero" required>
+                            <option value="">Seleccione</option>
+                            <option value="Masculino">Masculino</option>
+                            <option value="Femenino">Femenino</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label>Contraseña</label>
+                        <input type="password" name="Contraseña" placeholder="Contraseña" required>
+                    </div>
+                    <div class="campo">
+                        <label>Confirmar Contraseña</label>
+                        <input type="password" name="ConfirmarContraseña" placeholder="Repita la contraseña" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-guardar">Guardar Asociado</button>
+                <p id="MensajeRegistro"></p>
+            </form>
+        </section>
+
+        <section class="tarjeta">
             <h2><i class="fa-solid fa-users"></i> Listado de Asociados</h2>
-            <table class="data-table">
+            <table>
                 <thead>
                     <tr>
                         <th>Documento</th>
                         <th>Nombre</th>
+                        <th>Género</th>
                         <th>Teléfono</th>
-                        <th>Membresía</th>
-                        <th>Estado</th>
-                        <th>Acciones</th>
+                        <th>Correo</th>
+                   
                     </tr>
                 </thead>
-                <tbody>
-                    <tr>
-                        <td>1049888777</td>
-                        <td>Carlos Mendoza</td>
-                        <td>311 234 5678</td>
-                        <td>Activo</td>
-                        <td><span class="badge badge-success">Activo</span></td>
-                        <td><button class="btn-primary" style="padding: 4px 8px; font-size: 0.8rem;">Editar</button></td>
-                    </tr>
-                </tbody>
+                <tbody id="tablaAsociados"></tbody>
             </table>
-        </div>
+        </section>
     </main>
+
+    <script src="../Controlador/Asociados.js"></script>
+    <script src="../Controlador/ListarAsociados.js"></script>
 </body>
-<script src ="../Controlador/Asociados.js"></script>
+
 </html>

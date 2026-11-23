@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitar Préstamo - Club Acerías</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f3f5f9;
+            color: #2b2b2b;
+        }
+
+        header {
+            background: #6495ed;
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 30px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .btn-volver {
+            background: #dc3545;
+            color: #fff;
+            text-decoration: none;
+            padding: 7px 14px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .tarjeta {
+            background: #fff;
+            border-top: 4px solid #198754;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+            padding: 22px 24px;
+            margin-bottom: 25px;
+        }
+
+        .tarjeta h2 {
+            margin: 0 0 6px;
+            font-size: 22px;
+            color: #146c43;
+        }
+
+        .sub {
+            margin: 0 0 18px;
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .campo label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .campo input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ccd2da;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .campo small {
+            color: #6c757d;
+        }
+
+        .resultado {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .dato {
+            background: #f3f5f9;
+            border-radius: 8px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .dato span {
+            display: block;
+            font-size: 13px;
+            color: #6c757d;
+        }
+
+        .dato strong {
+            font-size: 19px;
+        }
+
+        .aviso {
+            margin-top: 18px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .aviso.ok {
+            background: #d4f5e3;
+            color: #146c43;
+        }
+
+        .aviso.no {
+            background: #fff3cd;
+            color: #8a6d00;
+        }
+
+        .btn {
+            margin-top: 18px;
+            background: #198754;
+            color: #fff;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .btn:disabled {
+            background: #9aa5ad;
+            cursor: not-allowed;
+        }
+
+        #MensajeSolicitud {
+            margin-top: 12px;
+            font-weight: 600;
+            min-height: 18px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f3f5f9;
+            text-align: left;
+            padding: 10px;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #e3e6ea;
+        }
+
+        .badge {
+            background: #fff3cd;
+            color: #8a6d00;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge.Aprobada {
+            background: #d4f5e3;
+            color: #146c43;
+        }
+
+        .badge.Rechazada {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        @media (max-width: 640px) {
+
+            .grid,
+            .resultado {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>CLUB ACERIAS - Solicitar Préstamo</h1>
+        <a href="PaginaPrincipal.html" class="btn-volver"><i class="fa-solid fa-arrow-left"></i> Volver al Panel</a>
+    </header>
+
+    <main>
+        <section class="tarjeta">
+            <h2><i class="fa-solid fa-building-columns"></i> Simula tu préstamo</h2>
+            <p class="sub" id="textoLimites">Indica el valor y el plazo para ver cuánto pagarías.</p>
+
+            <form id="FormuSolicitud">
+                <div class="grid">
+                    <div class="campo">
+                        <label for="valor">Valor del préstamo ($)</label>
+                        <input type="number" id="valor" min="0" step="1000" placeholder="Ej. 1000000" required>
+                    </div>
+                    <div class="campo">
+                        <label for="cuotas">Número de cuotas (meses)</label>
+                        <input type="number" id="cuotas" min="0" step="1" placeholder="Ej. 12" required>
+                    </div>
+                </div>
+
+                <div class="resultado">
+                    <div class="dato"><span>Cuota mensual</span><strong id="rCuota">-</strong></div>
+                    <div class="dato"><span>Interés total</span><strong id="rInteres">-</strong></div>
+                    <div class="dato"><span>Total a pagar</span><strong id="rTotal">-</strong></div>
+                </div>
+
+                <div id="avisoElegibilidad" class="aviso" style="display:none"></div>
+
+                <button type="submit" class="btn" id="btnSolicitar" disabled>
+                    <i class="fa-solid fa-paper-plane"></i> Solicitar préstamo
+                </button>
+                <p id="MensajeSolicitud"></p>
+            </form>
+        </section>
+
+        <section class="tarjeta">
+            <h2><i class="fa-solid fa-clock-rotate-left"></i> Mis solicitudes</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Valor</th>
+                        <th>Cuotas</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaSolicitudes"></tbody>
+            </table>
+        </section>
+    </main>
+
+    <script src="../Controlador/SolicitarPrestamo.js?v=1"></script>
+</body>
+
+</html>

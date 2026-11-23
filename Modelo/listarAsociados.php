@@ -19,7 +19,7 @@ try {
     $conexionDB = new Conexion();
     $conexion = $conexionDB->conectar();
 
-    $sql = "SELECT idAsociado, documento, nombres, apellidos
+    $sql = "SELECT idAsociado, documento, nombres, apellidos, telefono, email, genero
             FROM asociados
             ORDER BY nombres ASC, apellidos ASC";
     $consulta = $conexion->prepare($sql);

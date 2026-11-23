@@ -1,54 +1,276 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
-    <title>Reportes y Consultas - CLUB ACERIAS</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../assets/CSS/EstilosTarjetas.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes y Consultas - Club Acerías</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f3f5f9;
+            color: #2b2b2b;
+        }
+
+        header {
+            background: #6495ed;
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 30px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        header .derecha {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn-volver {
+            background: #dc3545;
+            color: #fff;
+            text-decoration: none;
+            padding: 7px 14px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        main {
+            max-width: 1160px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .tarjeta {
+            background: #fff;
+            border-top: 4px solid #1a73e8;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+            padding: 22px 24px;
+            margin-bottom: 30px;
+        }
+
+        .tarjeta h2 {
+            margin: 0 0 18px;
+            font-size: 24px;
+        }
+
+        .filtros {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 18px;
+            align-items: end;
+        }
+
+        .campo label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .campo input,
+        .campo select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ccd2da;
+            border-radius: 6px;
+            font-size: 14px;
+            background: #fff;
+        }
+
+        .btn {
+            background: #1a73e8;
+            color: #fff;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .btn-gris {
+            background: #6c757d;
+            margin-top: 16px;
+        }
+
+        #MensajeReporte {
+            margin-top: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            min-height: 18px;
+        }
+
+        .contenedor-tabla {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f3f5f9;
+            text-align: left;
+            padding: 12px;
+            font-size: 15px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e3e6ea;
+        }
+
+        tfoot td {
+            font-weight: 700;
+            background: #fafbfc;
+        }
+
+        .badge {
+            background: #d4f5e3;
+            color: #146c43;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge.alerta {
+            background: #fff3cd;
+            color: #8a6d00;
+        }
+
+        .oculto {
+            display: none;
+        }
+
+        @media print {
+
+            header,
+            #tarjetaFiltros,
+            #tarjetaResumen,
+            .btn-gris {
+                display: none !important;
+            }
+
+            body {
+                background: #fff;
+            }
+
+            .tarjeta {
+                box-shadow: none;
+                border-top: none;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-    <header class="header-bar">
+    <header>
         <h1>CLUB ACERIAS - Reportes y Consultas</h1>
-        <div class="header-user">
+        <div class="derecha">
             <span>admin</span>
-            <a href="PaginaPrincipal.html" class="btn-cerrar-sesion">
-                <i class="fa-solid fa-right-from-bracket"></i> Volver al Panel
-            </a>
+            <a href="PaginaPrincipal.html" class="btn-volver"><i class="fa-solid fa-right-from-bracket"></i> Volver al
+                Panel</a>
         </div>
     </header>
 
-    <main class="container">
-        <!-- Panel de Reportes Rápidos -->
-        <div class="card-panel">
+    <main>
+        <section class="tarjeta" id="tarjetaFiltros">
             <h2><i class="fa-solid fa-chart-pie"></i> Generación de Reportes</h2>
-            <div class="form-grid" style="margin-top: 15px;">
-                <div class="form-group">
-                    <label>Tipo de Reporte</label>
-                    <select id="selectReporte">
-                        <option value="saldos">Saldos de Préstamos Pendientes</option>
-                        <option value="participacion">Estadísticas de Participación</option>
-                        <option value="asociados">Directorio de Asociados Activos</option>
+            <form id="FormuReporte" class="filtros">
+                <div class="campo">
+                    <label for="tipoReporte">Tipo de Reporte</label>
+                    <select id="tipoReporte" required>
+                        <optgroup label="Consultas del MR">
+                            <option value="q1">1. Todos los asociados</option>
+                            <option value="q2">2. Asociadas (mujeres)</option>
+                            <option value="q3">3. Cantidad de préstamos realizados</option>
+                            <option value="q4">4. Préstamos realizados (fecha, valor y asociado)</option>
+                            <option value="q5" data-fechas="req">5. Préstamos en un rango de fechas</option>
+                            <option value="q6" data-param="Ciudad" data-placeholder="Sogamoso" data-opcional="si">6.
+                                Asociados por ciudad de residencia</option>
+                            <option value="q7" data-param="Número de cédula" data-placeholder="Ej. 1049123456">7.
+                                Préstamos de un asociado (por cédula)</option>
+                            <option value="q8" data-param="Número de cédula" data-placeholder="Ej. 1049123456">8. Total
+                                pagado por un asociado (por cédula)</option>
+                            <option value="q9" data-param="Año" data-placeholder="2018" data-opcional="si">9. Cantidad
+                                de actividades en un año</option>
+                            <option value="q10">10. Actividades y total recaudado</option>
+                            <option value="q11" data-param="Número de cédula" data-placeholder="Ej. 1049123456">11.
+                                Actividades en las que participó un asociado</option>
+                            <option value="q12" data-param="Código del préstamo" data-placeholder="Ej. 2">12. Cuotas
+                                pagadas de un préstamo (por código)</option>
+                            <option value="q13" data-param="Municipio" data-placeholder="Paipa" data-opcional="si">13.
+                                Actividades realizadas en un municipio</option>
+                            <option value="q14" data-param="Nombre de la actividad" data-placeholder="Ej. Bingo">14.
+                                Asociados que participaron en una actividad</option>
+                        </optgroup>
+                        <optgroup label="Reportes de gestión">
+                            <option value="saldos" data-fechas="si">Saldos de Préstamos Pendientes</option>
+                            <option value="pagos" data-fechas="si">Pagos de Cuotas Recibidos</option>
+                            <option value="actividades" data-fechas="si">Actividades y Recaudo</option>
+                        </optgroup>
                     </select>
                 </div>
-                <div class="form-group">
-                    <label>Fecha Inicio</label>
-                    <input type="date">
-                </div>
-                <div class="form-group">
-                    <label>Fecha Fin</label>
-                    <input type="date">
-                </div>
-                <div class="form-group" style="align-self: flex-end;">
-                    <button type="button" class="btn-primary"><i class="fa-solid fa-file-pdf"></i> Generar Reporte</button>
-                </div>
-            </div>
-        </div>
 
-        <!-- Resultados / Consultas -->
-        <div class="card-panel">
+                <div class="campo oculto" id="campoParametro">
+                    <label for="parametro" id="etiquetaParametro">Dato</label>
+                    <input type="text" id="parametro">
+                </div>
+
+                <div class="campo oculto" id="campoFechaInicio">
+                    <label for="fechaInicio">Fecha Inicio</label>
+                    <input type="date" id="fechaInicio">
+                </div>
+                <div class="campo oculto" id="campoFechaFin">
+                    <label for="fechaFin">Fecha Fin</label>
+                    <input type="date" id="fechaFin">
+                </div>
+
+                <button type="submit" class="btn" id="btnGenerar"><i class="fa-solid fa-file-pdf"></i> Generar
+                    Reporte</button>
+            </form>
+            <p id="MensajeReporte"></p>
+        </section>
+
+        <section class="tarjeta oculto" id="tarjetaReporte">
+            <h2 id="tituloReporte"><i class="fa-solid fa-file-lines"></i> Reporte</h2>
+            <div class="contenedor-tabla">
+                <table>
+                    <thead id="theadReporte"></thead>
+                    <tbody id="tbodyReporte"></tbody>
+                    <tfoot id="tfootReporte"></tfoot>
+                </table>
+            </div>
+            <button type="button" class="btn btn-gris" id="btnImprimir"><i class="fa-solid fa-print"></i> Imprimir /
+                Guardar PDF</button>
+        </section>
+
+        <section class="tarjeta" id="tarjetaResumen">
             <h2><i class="fa-solid fa-table"></i> Resumen de Consultas</h2>
-            <table class="data-table">
+            <table>
                 <thead>
                     <tr>
                         <th>Concepto</th>
@@ -57,23 +279,12 @@
                         <th>Estado General</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr>
-                        <td>Préstamos Activos</td>
-                        <td>15 Préstamos</td>
-                        <td>$ 18.500.000</td>
-                        <td><span class="badge badge-success">Al día</span></td>
-                    </tr>
-                    <tr>
-                        <td>Asistencia a Eventos (Último Mes)</td>
-                        <td>8 Eventos</td>
-                        <td>N/A</td>
-                        <td><span class="badge badge-success">85% Participación</span></td>
-                    </tr>
-                </tbody>
+                <tbody id="tablaResumen"></tbody>
             </table>
-        </div>
+        </section>
     </main>
+
+    <script src="../Controlador/Reportes.js?v=3"></script>
 </body>
-<script src="../Controlador/Reportes.js"></script>
+
 </html>

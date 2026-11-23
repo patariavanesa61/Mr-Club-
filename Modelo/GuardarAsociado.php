@@ -8,19 +8,19 @@ try {
         throw new Exception("Método HTTP no permitido");
     }
 
-    /* Leer el contenido JSON del cuerpo de la solicitud */
+    //Leer el contenido JSON del cuerpo de la solicitud 
     $json = file_get_contents('php://input');
 
-    /* Decodificar el JSON en un arreglo asociativo */
+    //Decodificar el JSON en un arreglo asociativo
     $datos = json_decode($json, true);
 
-    /* Validar que los datos requeridos estén presentes */
+    //Validar que los datos requeridos estén presentes
     if (!is_array($datos) || json_last_error() !== JSON_ERROR_NONE) {
         http_response_code(400);
         throw new Exception("Datos inválidos");
     }
 
-    /* Validar que todos los campos obligatorios vengan con valor */
+    //Validar que todos los campos obligatorios vengan con valor
     $campos = [
         'Documento',
         'Nombres',
@@ -46,7 +46,7 @@ try {
         throw new Exception("Formato de email inválido");
     }
 
-    /* Crear instancia de Asociados y guardar en la base de datos */
+    //Crear instancia de Asociados y guardar en la base de datos
     $asociado = new Asociados($datos);
     $resultado = $asociado->guardar();
 
